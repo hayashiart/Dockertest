@@ -8,6 +8,10 @@ app = Flask(__name__)
 def hello():
     return "Bienvenue sur l'API ClientHub !"
 
+#@app.route('/health')
+#def health():
+#    return "OK"
+
 @app.route('/clients') #connexion mysql 
 def clients():
     try:

@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db6
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: clienthub
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  flask-app:
+    build: ./app
+    container_name: flask-app6
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  nginx:
+    build: ./nginx
+    container_name: nginx-portal6
+    ports:
+      - "8080:80"
+    networks:
+      - app-network
+    depends_on:
+      - flask-app
+    
+
+volumes:
+  mysql-data:
+
+networks:
+  app-network:
+    driver: bridge
